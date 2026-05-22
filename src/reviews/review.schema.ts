@@ -34,9 +34,13 @@ export class Review {
 
   @Prop({ default: 0 })
   viewCount: number;
+
+  @Prop({ default: false })
+  isApproved: boolean;
 }
 
 export const ReviewSchema = SchemaFactory.createForClass(Review);
 
 ReviewSchema.index({ restaurantId: 1 });
 ReviewSchema.index({ userId: 1 });
+ReviewSchema.index({ isApproved: 1 });

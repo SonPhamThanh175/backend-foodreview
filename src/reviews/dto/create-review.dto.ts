@@ -1,14 +1,8 @@
-import { IsString, IsNumber, IsOptional, Min, Max, IsArray, IsUrl } from 'class-validator';
+import { IsString, IsNumber, IsOptional, Min, Max, IsArray } from 'class-validator';
 
 export class CreateReviewDto {
   @IsString()
   restaurantId: string;
-
-  @IsString()
-  userId: string;
-
-  @IsString()
-  userName: string;
 
   @IsNumber()
   @Min(1)

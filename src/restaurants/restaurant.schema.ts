@@ -11,6 +11,15 @@ export class Restaurant {
   @Prop({ required: true })
   address: string;
 
+  @Prop({ default: '' })
+  district: string;
+
+  @Prop({ default: 'TP. Hồ Chí Minh' })
+  city: string;
+
+  @Prop({ default: '' })
+  phone: string;
+
   @Prop({ required: true })
   latitude: number;
 
@@ -29,6 +38,9 @@ export class Restaurant {
   @Prop({ default: 'Vietnamese' })
   cuisineType: string;
 
+  @Prop({ type: String, enum: ['$', '$$', '$$$', '$$$$'], default: '$$' })
+  priceRange: '$' | '$$' | '$$$' | '$$$$';
+
   @Prop({ type: String, default: '09:00' })
   openingTime: string;
 
@@ -44,5 +56,6 @@ export class Restaurant {
 
 export const RestaurantSchema = SchemaFactory.createForClass(Restaurant);
 
-// Index for geospatial queries
 RestaurantSchema.index({ latitude: 1, longitude: 1 });
+RestaurantSchema.index({ district: 1 });
+RestaurantSchema.index({ cuisineType: 1 });

@@ -1,5 +1,4 @@
-import { IsString, IsNumber, IsOptional, Min, Max, IsBoolean } from 'class-validator';
-import { Transform } from 'class-transformer';
+import { IsString, IsNumber, IsOptional, Min, Max, IsBoolean, IsIn } from 'class-validator';
 
 export class UpdateRestaurantDto {
   @IsString()
@@ -10,16 +9,28 @@ export class UpdateRestaurantDto {
   @IsOptional()
   address?: string;
 
-  @IsNumber()
+  @IsString()
   @IsOptional()
+  district?: string;
+
+  @IsString()
+  @IsOptional()
+  city?: string;
+
+  @IsString()
+  @IsOptional()
+  phone?: string;
+
+  @IsNumber()
   @Min(-90)
   @Max(90)
+  @IsOptional()
   latitude?: number;
 
   @IsNumber()
-  @IsOptional()
   @Min(-180)
   @Max(180)
+  @IsOptional()
   longitude?: number;
 
   @IsString()
@@ -29,6 +40,10 @@ export class UpdateRestaurantDto {
   @IsString()
   @IsOptional()
   cuisineType?: string;
+
+  @IsIn(['$', '$$', '$$$', '$$$$'])
+  @IsOptional()
+  priceRange?: '$' | '$$' | '$$$' | '$$$$';
 
   @IsString()
   @IsOptional()

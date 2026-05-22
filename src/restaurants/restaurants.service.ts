@@ -5,6 +5,16 @@ import { Restaurant, RestaurantDocument } from './restaurant.schema';
 import { CreateRestaurantDto } from './dto/create-restaurant.dto';
 import { UpdateRestaurantDto } from './dto/update-restaurant.dto';
 
+const API_BASE_URL = process.env.API_BASE_URL || 'http://localhost:5000';
+
+function transformRestaurant(restaurant: any): any {
+  const obj = restaurant.toObject ? restaurant.toObject() : restaurant;
+  if (obj.imageUrl && !obj.imageUrl.startsWith('http')) {
+    obj.imageUrl = `${API_BASE_URL}${obj.imageUrl}`;
+  }
+  return obj;
+}
+
 @Injectable()
 export class RestaurantsService {
   constructor(
@@ -13,11 +23,13 @@ export class RestaurantsService {
 
   async create(createDto: CreateRestaurantDto): Promise<Restaurant> {
     const restaurant = new this.restaurantModel(createDto);
-    return restaurant.save();
+    const saved = await restaurant.save();
+    return transformRestaurant(saved);
   }
 
   async findAll(): Promise<Restaurant[]> {
-    return this.restaurantModel.find().populate('reviews').exec();
+    const restaurants = await this.restaurantModel.find().populate('reviews').exec();
+    return restaurants.map(transformRestaurant);
   }
 
   async findOne(id: string): Promise<Restaurant> {
@@ -25,7 +37,7 @@ export class RestaurantsService {
     if (!restaurant) {
       throw new NotFoundException(`Restaurant with ID ${id} not found`);
     }
-    return restaurant;
+    return transformRestaurant(restaurant);
   }
 
   async findNearby(
@@ -33,14 +45,14 @@ export class RestaurantsService {
     longitude: number,
     radiusKm: number = 5,
   ): Promise<Restaurant[]> {
-    // Simple bounding box query (for production use GeoJSON $near or MongoDB geospatial)
-    const latDelta = radiusKm / 111; // ~111km per degree latitude
+    const latDelta = radiusKm / 111;
     const lonDelta = radiusKm / (111 * Math.cos(latitude * Math.PI / 180));
 
-    return this.restaurantModel.find({
+    const restaurants = await this.restaurantModel.find({
       latitude: { $gte: latitude - latDelta, $lte: latitude + latDelta },
       longitude: { $gte: longitude - lonDelta, $lte: longitude + lonDelta },
     }).populate('reviews').exec();
+    return restaurants.map(transformRestaurant);
   }
 
   async update(id: string, updateDto: UpdateRestaurantDto): Promise<Restaurant> {
@@ -48,7 +60,7 @@ export class RestaurantsService {
     if (!restaurant) {
       throw new NotFoundException(`Restaurant with ID ${id} not found`);
     }
-    return restaurant;
+    return transformRestaurant(restaurant);
   }
 
   async remove(id: string): Promise<void> {
